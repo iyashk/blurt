@@ -69,6 +69,7 @@ struct SettingsView: View {
             detail
         }
         .frame(width: 720, height: 480)
+        .focusEffectDisabled()   // no system blue focus ring on buttons/chips
         .background(Theme.obsidian)
         .foregroundStyle(Theme.textPrimary)
         .environment(\.colorScheme, .dark)

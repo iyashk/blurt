@@ -35,6 +35,7 @@ struct OnboardingView: View {
             footer
         }
         .frame(width: 560, height: 520)
+        .focusEffectDisabled()   // no system blue focus ring on buttons/chips
         .background(ZStack(alignment: .top) { Theme.obsidian; AmbientGlow().frame(height: 300) })
         .foregroundStyle(Theme.textPrimary)
         .environment(\.colorScheme, .dark)

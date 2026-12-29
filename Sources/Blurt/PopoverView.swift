@@ -34,6 +34,7 @@ struct PopoverView: View {
         }
         .padding(16)
         .frame(width: 320)
+        .focusEffectDisabled()   // no system blue focus ring on buttons/chips
         .background(ZStack(alignment: .top) { Theme.obsidian; AmbientGlow().frame(height: 160) })
         .foregroundStyle(Theme.textPrimary)
         .environment(\.colorScheme, .dark)
