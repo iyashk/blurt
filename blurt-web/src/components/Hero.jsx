@@ -60,7 +60,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, ease: EASE_WEIGHTED }}
-            className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border border-white/[0.1] bg-[#0E1015]/85 backdrop-blur-md text-[12px] font-medium text-[#94A3B8] mb-8"
+            className="inline-flex items-center gap-2 sm:gap-2.5 px-3 sm:px-3.5 py-1.5 rounded-full border border-white/[0.1] bg-[#0E1015]/85 backdrop-blur-md whitespace-nowrap text-[11px] sm:text-[12px] font-medium text-[#94A3B8] mb-8"
           >
             <span className="w-2 h-2 rounded-full bg-[#10B981] emerald-dot-idle shrink-0" />
             <span>Free &amp; Open Source</span>
