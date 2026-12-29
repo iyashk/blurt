@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Blurt installer:  curl -fsSL https://blurt-cw3.pages.dev/install.sh | bash
+# Blurt installer:  curl -fsSL https://getblurt.pages.dev/install.sh | bash
 set -euo pipefail
 
 REPO="${BLURT_REPO:-iyashk/blurt}"
