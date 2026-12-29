@@ -65,7 +65,7 @@ export default function Hero() {
             <span className="w-2 h-2 rounded-full bg-[#10B981] emerald-dot-idle shrink-0" />
             <span>Free &amp; Open Source</span>
             <span className="text-white/20">·</span>
-            <span>macOS 14+</span>
+            <span>macOS 14+ on Apple Silicon</span>
             <span className="text-white/20 hidden sm:inline">·</span>
             <span className="hidden sm:inline text-[#F8FAFC]/85">Zero Middleman</span>
           </motion.div>
@@ -161,6 +161,11 @@ export default function Hero() {
                 <span>View on GitHub</span>
               </a>
             </div>
+
+            <p className="mt-4 text-[12px] leading-[1.6] text-[#94A3B8]/80">
+              Using the .dmg? If macOS blocks the first launch, go to System Settings → Privacy
+              &amp; Security → <span className="text-[#F8FAFC]/85">Open Anyway</span>.
+            </p>
           </motion.div>
         </div>
 

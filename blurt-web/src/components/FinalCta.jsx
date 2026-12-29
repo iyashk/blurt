@@ -123,6 +123,11 @@ export default function FinalCta() {
               <span>Star on GitHub</span>
             </motion.a>
           </div>
+
+          <p className="relative z-10 mt-5 text-[12px] leading-[1.6] text-[#94A3B8]/80 max-w-lg mx-auto">
+            Needs Apple Silicon (M1 or newer) and macOS 14+. If macOS blocks the .dmg version, go to
+            System Settings → Privacy &amp; Security → Open Anyway.
+          </p>
         </motion.div>
       </div>
     </section>

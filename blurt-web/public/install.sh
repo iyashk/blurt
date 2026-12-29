@@ -29,6 +29,12 @@ if [[ "$OS_MAJOR" -lt 14 ]]; then
   fail "Blurt requires macOS 14 (Sonoma) or newer. Detected macOS $(sw_vers -productVersion)."
 fi
 
+# The released build is arm64 only.
+# Ask the hardware, not `uname -m`, which reports x86_64 when Terminal runs under Rosetta.
+if [[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" != "1" ]]; then
+  fail "Blurt requires a Mac with Apple Silicon (M1 or newer). On Intel, build from source: https://github.com/iyashk/blurt#build-from-source"
+fi
+
 printf "\n  %sBlurt%s  %sFree & open-source voice dictation for macOS%s\n\n" "$BOLD" "$RESET" "$DIM" "$RESET"
 
 # 2. Prepare temp workspace with cleanup trap

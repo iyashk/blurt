@@ -73,6 +73,8 @@ Switch instantly from the menu bar popover:
 
 ## Install
 
+Requires a Mac with **Apple Silicon** (M1 or newer) and **macOS 14+**. The released build doesn't run on Intel Macs; to use Blurt on one, [build it from source](#build-from-source).
+
 ### Option 1: One-Line Install (Recommended)
 
 ```bash
@@ -85,7 +87,7 @@ Downloads the latest `Blurt.zip` from GitHub Releases, installs `Blurt.app` into
 
 1. Download `Blurt.dmg` from the [Releases](https://github.com/iyashk/blurt/releases) page.
 2. Drag **Blurt** into **Applications** and open it.
-3. If macOS Gatekeeper blocks the first launch, right-click the app → **Open**, or run:
+3. Blurt isn't notarized by Apple, so macOS will probably block the first launch. Close the warning, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Or run this, then open Blurt again:
 
 ```bash
 xattr -cr /Applications/Blurt.app

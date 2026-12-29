@@ -9,6 +9,9 @@ DEST="/Applications/Blurt.app"
 [[ "$(uname -s)" == "Darwin" ]] || { echo "Blurt is for macOS only." >&2; exit 1; }
 major="$(sw_vers -productVersion | cut -d. -f1)"
 (( major >= 14 )) || { echo "Blurt needs macOS 14 (Sonoma) or newer." >&2; exit 1; }
+# The released build is arm64 only.
+# Ask the hardware, not `uname -m`, which reports x86_64 when Terminal runs under Rosetta.
+[[ "$(sysctl -n hw.optional.arm64 2>/dev/null || true)" == "1" ]] || { echo "Blurt needs a Mac with Apple Silicon (M1 or newer). On Intel, build from source: https://github.com/iyashk/blurt#build-from-source" >&2; exit 1; }
 
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
