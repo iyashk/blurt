@@ -45,8 +45,7 @@ final class HotkeyManager {
         source = nil
         isDown = false
         holdTimer?.invalidate()
-        pending = false
-        activated = false
+        gate.reset()
     }
 
     /// Returns true when the event should be swallowed.
@@ -57,6 +56,7 @@ final class HotkeyManager {
         }
         guard !suspended else { return false }
         let code = Int(event.getIntegerValueField(.keyboardEventKeycode))
+        if !hotKey.isModifier { return handleKeyEvent(type: type, event: event, code: code) }
         guard code == hotKey.keyCode else { return false }
 
         if hotKey.isModifier {
@@ -72,69 +72,57 @@ final class HotkeyManager {
         return handleRegularKey(type: type, event: event, code: code)
     }
 
-    // MARK: Regular (non-modifier) keys
-    //
-    // A regular key must keep working for typing. So on key-down we hold the event back:
-    //  - released within `holdDelay`  -> it was a normal keystroke: replay it to the focused app
-    //  - still down after `holdDelay` -> it is the hotkey: start recording, swallow everything
-    // Combos with Cmd/Ctrl/Option (e.g. Cmd+Space) always pass through untouched.
+    // MARK: Regular (non-modifier) keys: see HeldKeyGate for the rules.
 
     private static let holdDelay: TimeInterval = 0.25
     private static let replayMarker: Int64 = 0xB1B17
-
-    private var pending = false
-    private var activated = false
-    private var pendingFlags: CGEventFlags = []
+    private let gate = HeldKeyGate()
     private var holdTimer: Timer?
 
     private func handleRegularKey(type: CGEventType, event: CGEvent, code: Int) -> Bool {
-        if event.getIntegerValueField(.eventSourceUserData) == Self.replayMarker { return false }
+        handleKeyEvent(type: type, event: event, code: code)
+    }
 
+    /// Runs for every key event while a regular hotkey is bound (also for *other* keys, so
+    /// rollover typing keeps its order).
+    fileprivate func handleKeyEvent(type: CGEventType, event: CGEvent, code: Int) -> Bool {
+        if event.getIntegerValueField(.eventSourceUserData) == Self.replayMarker { return false }
+        let flags = event.flags.rawValue
+        let out: GateOutput
         switch type {
-        case .keyDown:
-            let blockers: CGEventFlags = [.maskCommand, .maskControl, .maskAlternate]
-            if !event.flags.intersection(blockers).isEmpty && !pending && !activated { return false }
-            if pending || activated { return true }                 // swallow auto-repeat
-            pending = true
-            pendingFlags = event.flags
-            holdTimer?.invalidate()
-            holdTimer = Timer.scheduledTimer(withTimeInterval: Self.holdDelay, repeats: false) { [weak self] _ in
-                MainActor.assumeIsolated { self?.activate() }
-            }
-            return true
-        case .keyUp:
-            if activated {
-                activated = false
+        case .keyDown: out = gate.keyDown(code: code, flags: flags, hotkeyCode: hotKey.keyCode)
+        case .keyUp: out = gate.keyUp(code: code, flags: flags, hotkeyCode: hotKey.keyCode)
+        default: return false
+        }
+        run(out.actions)
+        return out.swallow
+    }
+
+    private func run(_ actions: [GateAction]) {
+        for a in actions {
+            switch a {
+            case .startTimer:
+                holdTimer?.invalidate()
+                holdTimer = Timer.scheduledTimer(withTimeInterval: Self.holdDelay, repeats: false) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        guard let self else { return }
+                        self.run(self.gate.timerFired())
+                    }
+                }
+            case .cancelTimer:
+                holdTimer?.invalidate()
+            case .activate:
+                isDown = true
+                onPress?()
+            case .release:
                 isDown = false
                 onRelease?()
-                return true
+            case .replay(let code, let flags, let down):
+                guard let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(code), keyDown: down) else { continue }
+                e.flags = CGEventFlags(rawValue: flags)
+                e.setIntegerValueField(.eventSourceUserData, value: Self.replayMarker)
+                e.post(tap: .cghidEventTap)
             }
-            if pending {
-                holdTimer?.invalidate()
-                pending = false
-                replay(code: code, flags: pendingFlags)
-                return true
-            }
-            return false
-        default:
-            return false
-        }
-    }
-
-    private func activate() {
-        guard pending else { return }
-        pending = false
-        activated = true
-        isDown = true
-        onPress?()
-    }
-
-    private func replay(code: Int, flags: CGEventFlags) {
-        for down in [true, false] {
-            guard let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(code), keyDown: down) else { continue }
-            e.flags = flags
-            e.setIntegerValueField(.eventSourceUserData, value: Self.replayMarker)
-            e.post(tap: .cghidEventTap)
         }
     }
 }

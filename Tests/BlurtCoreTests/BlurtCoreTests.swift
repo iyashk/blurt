@@ -126,3 +126,62 @@ final class EncodingTests: XCTestCase {
         XCTAssertTrue(s.hasSuffix("--B--\r\n"))
     }
 }
+
+final class HeldKeyGateTests: XCTestCase {
+    let space = 49
+    let b = 11
+
+    func testQuickTapIsReplayedSoSpaceStillTypes() {
+        let g = HeldKeyGate()
+        XCTAssertEqual(g.keyDown(code: space, flags: 0, hotkeyCode: space), GateOutput(swallow: true, actions: [.startTimer]))
+        XCTAssertEqual(g.keyUp(code: space, flags: 0, hotkeyCode: space),
+                       GateOutput(swallow: true, actions: [.cancelTimer,
+                                                           .replay(code: space, flags: 0, down: true),
+                                                           .replay(code: space, flags: 0, down: false)]))
+        XCTAssertEqual(g.phase, .idle)
+    }
+
+    func testHoldActivatesAndSwallowsRepeatsAndRelease() {
+        let g = HeldKeyGate()
+        _ = g.keyDown(code: space, flags: 0, hotkeyCode: space)
+        XCTAssertEqual(g.timerFired(), [.activate])
+        XCTAssertEqual(g.keyDown(code: space, flags: 0, hotkeyCode: space), GateOutput(swallow: true, actions: []))
+        XCTAssertEqual(g.keyUp(code: space, flags: 0, hotkeyCode: space), GateOutput(swallow: true, actions: [.release]))
+    }
+
+    func testRolloverKeepsKeystrokeOrder() {
+        // "a<space>b" typed fast: B goes down before Space is released.
+        let g = HeldKeyGate()
+        _ = g.keyDown(code: space, flags: 0, hotkeyCode: space)
+        let out = g.keyDown(code: b, flags: 0, hotkeyCode: space)
+        XCTAssertTrue(out.swallow)
+        XCTAssertEqual(out.actions, [.cancelTimer,
+                                     .replay(code: space, flags: 0, down: true),
+                                     .replay(code: space, flags: 0, down: false),
+                                     .replay(code: b, flags: 0, down: true)])
+        XCTAssertEqual(g.timerFired(), [])                       // late timer must not start recording
+        XCTAssertEqual(g.keyUp(code: space, flags: 0, hotkeyCode: space), GateOutput(swallow: true, actions: []))
+        XCTAssertEqual(g.keyUp(code: b, flags: 0, hotkeyCode: space),
+                       GateOutput(swallow: true, actions: [.replay(code: b, flags: 0, down: false)]))
+        XCTAssertEqual(g.phase, .idle)
+    }
+
+    func testCommandSpacePassesThrough() {
+        let g = HeldKeyGate()
+        XCTAssertEqual(g.keyDown(code: space, flags: HeldKeyGate.commandMask, hotkeyCode: space), .pass)
+        XCTAssertEqual(g.keyUp(code: space, flags: HeldKeyGate.commandMask, hotkeyCode: space), .pass)
+    }
+
+    func testUnrelatedKeysPassThroughWhenIdle() {
+        let g = HeldKeyGate()
+        XCTAssertEqual(g.keyDown(code: b, flags: 0, hotkeyCode: space), .pass)
+        XCTAssertEqual(g.keyUp(code: b, flags: 0, hotkeyCode: space), .pass)
+    }
+
+    func testHeldSpaceAfterRolloverKeepsAutoRepeating() {
+        let g = HeldKeyGate()
+        _ = g.keyDown(code: space, flags: 0, hotkeyCode: space)
+        _ = g.keyDown(code: b, flags: 0, hotkeyCode: space)
+        XCTAssertEqual(g.keyDown(code: space, flags: 0, hotkeyCode: space), .pass)
+    }
+}
