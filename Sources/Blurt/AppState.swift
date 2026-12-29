@@ -20,6 +20,7 @@ final class AppState: ObservableObject {
         didSet {
             if let d = try? JSONEncoder().encode(hotKey) { defaults.set(d, forKey: "hotKey") }
             hotkeys.hotKey = hotKey
+            applyHoldThreshold()
             machine.reset()
         }
     }
@@ -92,6 +93,7 @@ final class AppState: ObservableObject {
         usageSeconds = usage.secondsToday
         machine.handsFreeEnabled = handsFree
         machine.mode = triggerMode
+        applyHoldThreshold()
         hotkeys.hotKey = hotKey
         hotkeys.onPress = { [weak self] in self?.hotkeyPressed() }
         hotkeys.onRelease = { [weak self] in self?.hotkeyReleased() }
@@ -188,6 +190,10 @@ final class AppState: ObservableObject {
     }
 
     // MARK: Hotkey events
+
+    /// Regular keys (e.g. Space) only reach the state machine after HotkeyManager has already
+    /// confirmed a deliberate hold, so the machine must not apply a second hold delay.
+    private func applyHoldThreshold() { machine.holdThreshold = hotKey.isModifier ? 0.30 : 0 }
 
     private func now() -> TimeInterval { ProcessInfo.processInfo.systemUptime }
 

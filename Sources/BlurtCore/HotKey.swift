@@ -101,7 +101,7 @@ public final class HotkeyStateMachine {
 
     public var handsFreeEnabled: Bool
     public var mode: TriggerMode = .pushToTalk
-    public let holdThreshold: TimeInterval
+    public var holdThreshold: TimeInterval
     public let tapWindow: TimeInterval
     public private(set) var phase: Phase = .idle
 

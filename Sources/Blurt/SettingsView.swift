@@ -76,7 +76,7 @@ private struct GeneralTab: View {
     var body: some View {
         VStack(spacing: 14) {
             VStack(spacing: 14) {
-                Row(title: "Hotkey", subtitle: "Any key, or a modifier like Right ⌥ / Fn.") { HotkeyRecorder() }
+                Row(title: "Hotkey", subtitle: "A modifier (Right ⌥ / Fn) acts instantly. A normal key like Space acts when held; a quick tap still types it.") { HotkeyRecorder() }
                 Divider().overlay(Theme.border)
                 Row(title: "Trigger", subtitle: state.triggerMode.detail) {
                     TriggerPicker(selection: $state.triggerMode).frame(width: 240)
