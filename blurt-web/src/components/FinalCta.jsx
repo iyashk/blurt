@@ -103,9 +103,7 @@ export default function FinalCta() {
             <motion.a
               whileHover={{ y: -2 }}
               transition={{ duration: 0.2, ease: EASE_WEIGHTED }}
-              href="https://github.com/iyashk/blurt/releases/latest"
-              target="_blank"
-              rel="noreferrer"
+              href="https://github.com/iyashk/blurt/releases/latest/download/Blurt.dmg"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-[13.5px] font-semibold bg-[#F8FAFC] text-[#07080A] hover:bg-white/90 transition-colors"
             >
               <Download className="w-4 h-4" />
