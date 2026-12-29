@@ -65,7 +65,7 @@ export default function Hero() {
             <span className="w-2 h-2 rounded-full bg-[#10B981] emerald-dot-idle shrink-0" />
             <span>Free &amp; Open Source</span>
             <span className="text-white/20">·</span>
-            <span>macOS 14+ on Apple Silicon</span>
+            <span>macOS 14+ · M-series &amp; Intel</span>
             <span className="text-white/20 hidden sm:inline">·</span>
             <span className="hidden sm:inline text-[#F8FAFC]/85">Zero Middleman</span>
           </motion.div>

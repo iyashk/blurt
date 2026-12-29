@@ -73,7 +73,7 @@ Switch instantly from the menu bar popover:
 
 ## Install
 
-Requires a Mac with **Apple Silicon** (M1 or newer) and **macOS 14+**. The released build doesn't run on Intel Macs; to use Blurt on one, [build it from source](#build-from-source).
+Requires **macOS 14+**. Runs natively on both **Apple Silicon** and **Intel** Macs.
 
 ### Option 1: One-Line Install (Recommended)
 
@@ -132,8 +132,8 @@ swift build && swift run Blurt    # plain debug run
 
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 
-./scripts/package.sh              # dist/Blurt.app, Blurt.zip, Blurt.dmg
-UNIVERSAL=1 ./scripts/package.sh  # arm64 + x86_64 (requires full Xcode)
+VERSION=1.1.0 ./scripts/package.sh  # universal dist/Blurt.app, Blurt.zip, Blurt.dmg
+UNIVERSAL=0 ./scripts/package.sh    # this Mac's architecture only
 ```
 
 > **Dev note:** Ad-hoc local builds cause macOS to invalidate the Accessibility grant after each rebuild. `dev.sh` resets the stale entry automatically; sign with `SIGN_ID="Developer ID Application: …"` to preserve permissions across builds.
