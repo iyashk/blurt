@@ -76,7 +76,7 @@ Switch instantly from the menu bar popover:
 ### Option 1: One-Line Install (Recommended)
 
 ```bash
-curl -fsSL https://<your-pages-domain>/install.sh | bash
+curl -fsSL https://blurt-cw3.pages.dev/install.sh | bash
 ```
 
 Downloads the latest `Blurt.zip` from GitHub Releases, installs `Blurt.app` into `/Applications`, clears the macOS quarantine flag, and launches the app.

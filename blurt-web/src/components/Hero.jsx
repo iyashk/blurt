@@ -4,7 +4,7 @@ import { Check, Copy, Download, Github, Terminal } from 'lucide-react';
 import { EASE_WEIGHTED } from '../lib/motion';
 import InteractiveDemo from './InteractiveDemo';
 
-const CURL_CMD = 'curl -fsSL https://YOUR-DOMAIN.pages.dev/install.sh | bash';
+const CURL_CMD = 'curl -fsSL https://blurt-cw3.pages.dev/install.sh | bash';
 
 const HERO_SPECS = [
   { value: '~0.4s', label: 'Avg. transcription latency' },

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # Blurt Installer for macOS 14+
-# Usage: curl -fsSL https://YOUR-DOMAIN.pages.dev/install.sh | bash
+# Usage: curl -fsSL https://blurt-cw3.pages.dev/install.sh | bash
 
 APP_NAME="Blurt"
 ZIP_URL="https://github.com/iyashk/blurt/releases/latest/download/Blurt.zip"

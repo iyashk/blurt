@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { Check, Copy, Download, Github, Terminal } from 'lucide-react';
 import { EASE_WEIGHTED, REVEAL_VIEWPORT, fadeUp } from '../lib/motion';
 
-const CURL_CMD = 'curl -fsSL https://YOUR-DOMAIN.pages.dev/install.sh | bash';
+const CURL_CMD = 'curl -fsSL https://blurt-cw3.pages.dev/install.sh | bash';
 
 export default function FinalCta() {
   const [copied, setCopied] = useState(false);
