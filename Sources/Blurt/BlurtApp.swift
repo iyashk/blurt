@@ -19,7 +19,7 @@ final class Windows {
     private var onboarding: NSWindow?
 
     func showSettings() {
-        show(&settings, title: "Blurt Settings", size: NSSize(width: 520, height: 600)) {
+        show(&settings, title: "Blurt Settings", size: NSSize(width: 720, height: 480)) {
             AnyView(SettingsView().environmentObject(AppState.shared))
         }
     }
@@ -89,7 +89,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if args.contains("--show-popover") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.togglePopover(nil) }
         }
-        if args.contains("--demo-pill") { state.runPillDemo() }
+        if let a = args.first(where: { $0.hasPrefix("--demo-pill-state=") }) {
+            state.runPillDemo(String(a.dropFirst("--demo-pill-state=".count)))
+        }
         if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
             let dir = args[i + 1]
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {

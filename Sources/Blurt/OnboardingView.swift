@@ -87,9 +87,9 @@ private struct StepTitle: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ZStack {
-                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.accentDiagonal)
-                    .shadow(color: Theme.violet.opacity(0.45), radius: 14, y: 4)
-                Image(systemName: icon).font(.system(size: 22, weight: .semibold)).foregroundStyle(.black.opacity(0.8))
+                RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.accent)
+                    .shadow(color: Theme.emerald.opacity(0.45), radius: 14, y: 4)
+                Image(systemName: icon).font(.system(size: 22, weight: .semibold)).foregroundStyle(Theme.onEmerald)
             }
             .frame(width: 52, height: 52)
             .padding(.bottom, 4)
@@ -226,7 +226,7 @@ private struct HotkeyStep: View {
                 Text(state.triggerMode.detail).font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                 Spacer()
                 HStack(spacing: 6) {
-                    Circle().fill(state.hotkeyActive ? Theme.emerald : Color.orange).frame(width: 7, height: 7)
+                    Circle().fill(state.hotkeyActive ? Theme.emerald : Theme.textSecondary).frame(width: 7, height: 7)
                     Text(state.hotkeyActive ? "Hotkey active" : "Hotkey inactive").font(.system(size: 12)).foregroundStyle(Theme.textSecondary)
                 }
             }

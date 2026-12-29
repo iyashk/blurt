@@ -14,7 +14,7 @@ struct TriggerPicker: View {
                         .font(.system(size: 12, weight: on ? .semibold : .regular))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 7)
-                        .foregroundStyle(on ? Color.black.opacity(0.85) : Theme.textPrimary)
+                        .foregroundStyle(on ? Theme.onEmerald : Theme.textPrimary)
                         .background(Capsule().fill(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.clear)))
                         .contentShape(Capsule())
                 }

@@ -35,6 +35,14 @@ final class AppState: ObservableObject {
     @Published var cleanupModel: String { didSet { defaults.set(cleanupModel, forKey: "cleanupModel") } }
     @Published var commandModel: String { didSet { defaults.set(commandModel, forKey: "commandModel") } }
     @Published var language: String { didSet { defaults.set(language, forKey: "language") } }
+    @Published var soundFeedback: Bool { didSet { defaults.set(soundFeedback, forKey: "soundFeedback") } }
+    @Published var autoHidePill: Bool {
+        didSet {
+            defaults.set(autoHidePill, forKey: "autoHidePill")
+            pill.autoHide = autoHidePill
+            if phase == .idle { pill.applyRest() }
+        }
+    }
     @Published var hasOnboarded: Bool { didSet { defaults.set(hasOnboarded, forKey: "hasOnboarded") } }
 
     // MARK: Runtime state
@@ -44,6 +52,8 @@ final class AppState: ObservableObject {
     @Published private(set) var hasAPIKey = false
     @Published private(set) var usageSeconds: Double = 0
     @Published private(set) var hotkeyActive = false
+    /// True while the hotkey is physically engaged (drives the live keycap preview).
+    @Published private(set) var hotkeyHeld = false
     @Published var rebindingHotkey = false {
         didSet { hotkeys.suspended = rebindingHotkey; machine.reset() }
     }
@@ -82,6 +92,8 @@ final class AppState: ObservableObject {
         cleanupModel = d.string(forKey: "cleanupModel") ?? "llama-3.1-8b-instant"
         commandModel = d.string(forKey: "commandModel") ?? "llama-3.3-70b-versatile"
         language = d.string(forKey: "language") ?? ""
+        soundFeedback = d.bool(forKey: "soundFeedback")
+        autoHidePill = d.object(forKey: "autoHidePill") as? Bool ?? true   // hidden unless dictating
         hasOnboarded = d.bool(forKey: "hasOnboarded")
     }
 
@@ -95,8 +107,10 @@ final class AppState: ObservableObject {
         machine.mode = triggerMode
         applyHoldThreshold()
         hotkeys.hotKey = hotKey
-        hotkeys.onPress = { [weak self] in self?.hotkeyPressed() }
-        hotkeys.onRelease = { [weak self] in self?.hotkeyReleased() }
+        hotkeys.onPress = { [weak self] in self?.hotkeyHeld = true; self?.hotkeyPressed() }
+        hotkeys.onRelease = { [weak self] in self?.hotkeyHeld = false; self?.hotkeyReleased() }
+        pill.autoHide = autoHidePill
+        pill.rest()
         recorder.onLevel = { [weak self] level in
             DispatchQueue.main.async { self?.pill.model.push(level: level) }
         }
@@ -235,8 +249,9 @@ final class AppState: ObservableObject {
         }
         phase = .recording
         recordingStart = Date()
-        pill.model.reset()
+        pill.model.beginListening()
         pill.show()
+        playSound("Tink")
         updateStatusIcon()
         selectionTask = Task { await TextInjector.readSelection() }
         maxDurationTimer = Timer.scheduledTimer(withTimeInterval: Self.maxRecordingSeconds, repeats: false) { [weak self] _ in
@@ -254,7 +269,7 @@ final class AppState: ObservableObject {
         recorder.cancel()
         selectionTask?.cancel(); selectionTask = nil
         phase = .idle
-        pill.hide()
+        pill.rest()
         updateStatusIcon()
     }
 
@@ -266,7 +281,7 @@ final class AppState: ObservableObject {
         selectionTask = nil
 
         guard result.duration >= 0.4 else {
-            phase = .idle; pill.hide(); updateStatusIcon(); return
+            phase = .idle; pill.rest(); updateStatusIcon(); return
         }
         guard result.peakLevel > 0.2 else {
             phase = .idle
@@ -275,8 +290,7 @@ final class AppState: ObservableObject {
         }
         phase = .processing
         pill.model.frozenElapsed = result.duration
-        pill.model.mode = .processing
-        pill.model.status = "Transcribing…"
+        pill.model.setMode(.processing)
         updateStatusIcon()
         Task { await runPipeline(result, selection: selection) }
     }
@@ -299,27 +313,25 @@ final class AppState: ObservableObject {
             usage.add(seconds: max(rec.duration, 10))
             usageSeconds = usage.secondsToday
 
-            guard !raw.isEmpty else { pill.hide(); return }
-            pill.model.status = "Cleaning up…"
+            guard !raw.isEmpty else { pill.rest(); return }
 
             // Command Mode: highlighted text + spoken instruction = edit.
             if let selected, !selected.isEmpty {
-                pill.model.status = "Editing…"
                 let edited = try await client.chat(
                     system: PromptBuilder.commandSystemPrompt(style: style),
                     user: PromptBuilder.commandUserMessage(instruction: raw, selection: selected),
                     model: commandModel, temperature: 0.2)
-                pill.hide()
                 if !edited.isEmpty { await TextInjector.paste(edited) }
+                finishSuccess()
                 return
             }
 
             let (spoken, pressEnter) = VoiceCommands.extractTrailingEnter(raw)
 
             if let expansion = SnippetExpander.exactMatch(transcript: spoken, snippets: snippets) {
-                pill.hide()
                 await TextInjector.paste(expansion)
                 if pressEnter { TextInjector.pressReturn() }
+                finishSuccess()
                 return
             }
 
@@ -333,9 +345,9 @@ final class AppState: ObservableObject {
                 cleaned = spoken   // LLM down: still deliver the raw transcript
             }
             cleaned = SnippetExpander.expand(in: cleaned, snippets: snippets)
-            pill.hide()
             if !cleaned.isEmpty { await TextInjector.paste(cleaned) }
             if pressEnter { TextInjector.pressReturn() }
+            finishSuccess()
         } catch {
             flashError((error as? LocalizedError)?.errorDescription ?? "Something went wrong")
         }
@@ -344,25 +356,43 @@ final class AppState: ObservableObject {
     // MARK: UI helpers
 
     func flashError(_ message: String) {
-        pill.model.mode = .error
         pill.model.status = message
+        pill.model.setMode(.error)
         pill.show()
-        pill.hide(after: 2.8)
+        pill.rest(after: 2.8)
         if phase != .idle { phase = .idle }
         updateStatusIcon()
+    }
+
+    private func finishSuccess() {
+        playSound("Pop")
+        pill.flashDone()
+    }
+
+    private func playSound(_ name: String) {
+        guard soundFeedback else { return }
+        NSSound(named: NSSound.Name(name))?.play()
     }
 
     var onStatusChange: (() -> Void)?
     private func updateStatusIcon() { onStatusChange?() }
 
-    func runPillDemo() {
-        pill.model.reset()
+    /// Debug: `--demo-pill-state=idle|listening|processing|done|error`
+    func runPillDemo(_ state: String) {
         pill.show()
-        var t = 0.0
-        Timer.scheduledTimer(withTimeInterval: 0.04, repeats: true) { [weak self] _ in
-            t += 0.04
-            let v = Float(max(0, 0.45 + 0.45 * sin(t * 6) * sin(t * 1.7)))
-            Task { @MainActor in self?.pill.model.push(level: v) }
+        switch state {
+        case "listening":
+            pill.model.beginListening()
+            var t = 0.0
+            Timer.scheduledTimer(withTimeInterval: 0.04, repeats: true) { [weak self] _ in
+                t += 0.04
+                let v = Float(max(0, 0.45 + 0.45 * sin(t * 6) * sin(t * 1.7)))
+                Task { @MainActor in self?.pill.model.push(level: v) }
+            }
+        case "processing": pill.model.setMode(.processing)
+        case "done": pill.model.setMode(.done)
+        case "error": pill.model.status = "Didn't catch any speech"; pill.model.setMode(.error)
+        default: pill.model.setMode(.idle)
         }
     }
 

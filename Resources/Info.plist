@@ -6,6 +6,7 @@
     <key>CFBundleExecutable</key><string>Blurt</string>
     <key>CFBundleIdentifier</key><string>app.blurt.Blurt</string>
     <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleName</key><string>Blurt</string>
     <key>CFBundleDisplayName</key><string>Blurt</string>
     <key>CFBundlePackageType</key><string>APPL</string>

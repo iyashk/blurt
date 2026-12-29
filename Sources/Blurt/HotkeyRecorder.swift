@@ -5,6 +5,8 @@ import BlurtCore
 /// Click, then press any key (or tap a modifier like Right Option / Fn) to bind it.
 struct HotkeyRecorder: View {
     @EnvironmentObject var state: AppState
+    /// When false the idle label reads "Change Key" (used next to a separate keycap preview).
+    var showsKey = true
     @State private var capturing = false
     @State private var monitor: Any?
 
@@ -14,8 +16,8 @@ struct HotkeyRecorder: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: capturing ? "keyboard.badge.ellipsis" : "keyboard")
-                Text(capturing ? "Press a key…" : state.hotKey.displayName)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+                Text(capturing ? "Press a key…" : (showsKey ? state.hotKey.displayName : "Change Key"))
+                    .font(.system(size: 14, weight: .semibold, design: .monospaced))
             }
             .frame(minWidth: 150)
         }

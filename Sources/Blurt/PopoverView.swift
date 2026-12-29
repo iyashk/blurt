@@ -11,34 +11,11 @@ struct PopoverView: View {
         VStack(alignment: .leading, spacing: 14) {
             header
             usageCard
-            VStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("TRIGGER").font(.system(size: 10, weight: .semibold)).tracking(1).foregroundStyle(Theme.textSecondary)
-                    TriggerPicker(selection: $state.triggerMode)
-                    Text(state.triggerMode.detail).font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                if state.triggerMode == .pushToTalk {
-                    Divider().overlay(Theme.border)
-                    Toggle(isOn: $state.handsFree) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Hands-Free Mode").font(.system(size: 13, weight: .medium))
-                            Text("Double-tap \(state.hotKey.displayName) to lock recording")
-                                .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
-                        }
-                    }
-                    .toggleStyle(.switch)
-                    .tint(Theme.cyan)
-                }
-
-                Divider().overlay(Theme.border)
-
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("STYLE").font(.system(size: 10, weight: .semibold)).tracking(1).foregroundStyle(Theme.textSecondary)
-                    FlowChips(selection: $state.style)
-                }
+            VStack(alignment: .leading, spacing: 10) {
+                Text("STYLE").eyebrow()
+                FlowChips(selection: $state.style)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .card()
 
             if !state.hasAPIKey || !state.axTrusted || state.micStatus != .authorized {
@@ -66,13 +43,13 @@ struct PopoverView: View {
     private var header: some View {
         HStack(spacing: 10) {
             ZStack {
-                Circle().fill(Theme.accentDiagonal).frame(width: 26, height: 26)
-                Image(systemName: "waveform").font(.system(size: 12, weight: .bold)).foregroundStyle(.black.opacity(0.8))
+                Circle().fill(Theme.accent).frame(width: 26, height: 26)
+                Image(systemName: "waveform").font(.system(size: 12, weight: .bold)).foregroundStyle(Theme.onEmerald)
             }
             Text("Blurt").font(.system(size: 17, weight: .bold, design: .rounded))
             Spacer()
             HStack(spacing: 6) {
-                Circle().fill(state.hotkeyActive ? Theme.emerald : Color.orange).frame(width: 7, height: 7)
+                Circle().fill(state.hotkeyActive ? Theme.emerald : Theme.textSecondary).frame(width: 7, height: 7)
                 Text(state.hotkeyActive ? "Ready · \(state.hotKey.displayName)" : "Hotkey off")
                     .font(.system(size: 11)).foregroundStyle(Theme.textSecondary)
             }
@@ -115,7 +92,7 @@ private struct FlowChips: View {
                         .font(.system(size: 12, weight: on ? .semibold : .regular))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
-                        .foregroundStyle(on ? Color.black.opacity(0.85) : Theme.textPrimary)
+                        .foregroundStyle(on ? Theme.onEmerald : Theme.textPrimary)
                         .background(Capsule().fill(on ? AnyShapeStyle(Theme.accent) : AnyShapeStyle(Color.white.opacity(0.06))))
                         .overlay(Capsule().stroke(Theme.border, lineWidth: on ? 0 : 1))
                 }
