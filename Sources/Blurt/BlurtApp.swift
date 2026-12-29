@@ -18,6 +18,19 @@ final class Windows {
     private var settings: NSWindow?
     private var onboarding: NSWindow?
 
+    /// First-run wizard until set up, otherwise the control center.
+    func showMain() {
+        AppState.shared.hasOnboarded ? showSettings() : showOnboarding()
+    }
+
+    private var hasVisibleWindow: Bool { [settings, onboarding].contains { $0?.isVisible == true } }
+
+    /// While one of our windows is open Blurt behaves like a normal app (Dock icon, Cmd-Tab);
+    /// once they're all closed it returns to being a quiet menu-bar app.
+    private func syncActivationPolicy() {
+        NSApp.setActivationPolicy(hasVisibleWindow ? .regular : .accessory)
+    }
+
     func showSettings() {
         show(&settings, title: "Blurt Settings", size: NSSize(width: 720, height: 480)) {
             AnyView(SettingsView().environmentObject(AppState.shared))
@@ -33,7 +46,7 @@ final class Windows {
     private func show(_ slot: inout NSWindow?, title: String, size: NSSize, content: () -> AnyView) {
         if slot == nil {
             let w = NSWindow(contentRect: NSRect(origin: .zero, size: size),
-                             styleMask: [.titled, .closable, .fullSizeContentView],
+                             styleMask: [.titled, .closable, .miniaturizable, .fullSizeContentView],
                              backing: .buffered, defer: false)
             w.title = title
             w.titlebarAppearsTransparent = true
@@ -44,8 +57,12 @@ final class Windows {
             w.isReleasedWhenClosed = false
             w.contentViewController = NSHostingController(rootView: content())
             w.center()
+            NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { [weak self] _ in
+                DispatchQueue.main.async { MainActor.assumeIsolated { self?.syncActivationPolicy() } }
+            }
             slot = w
         }
+        NSApp.setActivationPolicy(.regular)
         NSApp.activate(ignoringOtherApps: true)
         slot?.makeKeyAndOrderFront(nil)
     }
@@ -77,7 +94,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         state.onStatusChange = { [weak self] in self?.updateStatusIcon() }
         state.start()
 
-        if !state.hasOnboarded { Windows.shared.showOnboarding() }
+        // Opening the app from Applications/Spotlight shows a window; a login-item launch stays quiet.
+        if !launchedAsLoginItem { Windows.shared.showMain() }
         handleDebugFlags()
     }
 
@@ -105,6 +123,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 NSApp.terminate(nil)
             }
         }
+    }
+
+    /// Clicking Blurt in Applications / the Dock while it's already running brings the window back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        Windows.shared.showMain()
+        return true
+    }
+
+    private var launchedAsLoginItem: Bool {
+        let e = NSAppleEventManager.shared().currentAppleEvent
+        return e?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
