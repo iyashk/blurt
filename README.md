@@ -19,3 +19,20 @@ No middleman servers. No word limits. Just your voice straight to Groq and back.
 3. **Add Your Key:** Create a free key at [console.groq.com/keys](https://console.groq.com/keys) and paste it into Blurt's **Settings**.
 4. **Bind a Hotkey:** Click the **Talk** box and pick a key you rarely use (like `Right Option`, `Fn`/Globe, or a spare function key).
 5. **Blurt:** Hold the key, speak naturally, and let go.
+
+## Building from source
+Requires macOS 14+ and Swift 5.9+ (Xcode or Command Line Tools).
+
+```bash
+swift build                       # debug build
+swift run Blurt                   # run from the terminal
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
+./scripts/build_app.sh            # dist/Blurt.app (ad-hoc signed)
+UNIVERSAL=1 ./scripts/build_app.sh  # arm64 + x86_64
+./scripts/package.sh              # dist/Blurt.zip + dist/Blurt.dmg
+```
+
+One-line install (after publishing `Blurt.zip` to a GitHub Release):
+```bash
+curl -fsSL https://<your-pages-domain>/install.sh | bash
+```
