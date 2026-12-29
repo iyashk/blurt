@@ -20,12 +20,6 @@
 
 **[Install](#install)** · **[See It in Action](#what-it-does-to-your-words)** · **[Features](#features)** · **[2-Min Setup](#set-up-in-2-minutes)** · **[Build from Source](#build-from-source)**
 
-<br />
-
-<img src="docs/pill-listening.png" width="300" alt="Blurt recording pill while listening" />&nbsp;&nbsp;
-<img src="docs/pill-cleaning.png" width="210" alt="Blurt recording pill while cleaning up" />&nbsp;&nbsp;
-<img src="docs/pill-done.png" width="90" alt="Blurt pill after pasting" />
-
 </div>
 
 ---
