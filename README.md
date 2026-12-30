@@ -18,7 +18,7 @@
 
 <br />
 
-**[Install](#install)** · **[See It in Action](#what-it-does-to-your-words)** · **[Features](#features)** · **[2-Min Setup](#set-up-in-2-minutes)** · **[Build from Source](#build-from-source)**
+**[Install](#install)** · **[App Not Opening?](#blurt-not-opened-allow-it-manually)** · **[See It in Action](#what-it-does-to-your-words)** · **[Features](#features)** · **[2-Min Setup](#set-up-in-2-minutes)** · **[Build from Source](#build-from-source)**
 
 </div>
 
@@ -87,11 +87,33 @@ Downloads the latest `Blurt.zip` from GitHub Releases, installs `Blurt.app` into
 
 1. Download `Blurt.dmg` from the [Releases](https://github.com/iyashk/blurt/releases) page.
 2. Drag **Blurt** into **Applications** and open it.
-3. Blurt isn't notarized by Apple, so macOS will probably block the first launch. Close the warning, go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. Or run this, then open Blurt again:
+3. macOS will probably block the first launch. Follow the steps below to allow it, which you only need to do once per download.
+
+### "Blurt" Not Opened? Allow It Manually
+
+If you installed from the `.dmg`, macOS will probably show this the first time you open Blurt:
+
+> **"Blurt" Not Opened**
+>
+> Apple could not verify "Blurt" is free of malware that may harm your Mac or compromise your privacy.
+
+This appears because Blurt isn't notarized by Apple yet. It doesn't mean malware was found. The full source is in this repo if you'd like to check it or [build it yourself](#build-from-source).
+
+**Using System Settings:**
+
+1. Click **Done** on the warning. Don't click **Move to Trash**.
+2. Open **System Settings → Privacy & Security** and scroll down to **Security**.
+3. Next to the message about Blurt, click **Open Anyway**, then confirm.
+
+The button only appears after you've tried to open Blurt, so if it's missing, open the app once more and look again.
+
+**Or using Terminal:** with Blurt in **Applications**, run this, then open it again:
 
 ```bash
-xattr -cr /Applications/Blurt.app
+xattr -dr com.apple.quarantine /Applications/Blurt.app
 ```
+
+The [one-line install](#option-1-one-line-install-recommended) does this for you, so you shouldn't see the warning.
 
 ## Set Up in 2 Minutes
 
