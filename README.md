@@ -14,7 +14,7 @@
 [![Swift 5.9](https://img.shields.io/badge/Swift-5.9-10B981?style=flat-square&labelColor=0E1015&logo=swift&logoColor=white)](#build-from-source)
 [![Cost](https://img.shields.io/badge/Cost-%240%20forever-10B981?style=flat-square&labelColor=0E1015)](#why-blurt)
 [![Servers](https://img.shields.io/badge/Middleman%20Servers-0-10B981?style=flat-square&labelColor=0E1015)](#privacy)
-[![License](https://img.shields.io/badge/Open%20Source-GitHub-10B981?style=flat-square&labelColor=0E1015)](https://github.com/iyashk/blurt)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?style=flat-square&labelColor=0E1015)](LICENSE)
 
 <br />
 
